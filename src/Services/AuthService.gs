@@ -74,7 +74,7 @@ function lookupUserInSheet(email) {
     userMapData = JSON.parse(cachedMap);
   } else {
     // Lectura en bloque desde el Spreadsheet
-    const ss = SpreadsheetApp.openById(SS_CONFIG_ID);
+    const ss = getConfigSpreadsheet();
     const sheet = ss.getSheetByName(SHEETS.USUARIOS);
     if (!sheet) throw new Error('Hoja de usuarios no encontrada en Config Spreadsheet');
 

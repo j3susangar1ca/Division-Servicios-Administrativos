@@ -57,7 +57,7 @@ function _executeIntakeCore(payload) {
   }
 
   const cleanFileId = String(fileId);
-  const ss          = SpreadsheetApp.openById(SS_ADQUISICIONES_ID);
+  const ss          = getAdquisicionesSpreadsheet();
   const sheet       = ss.getSheetByName(SHEETS.BASE_DATOS) || ss.getSheets()[0];
   const lastRow     = sheet.getLastRow();
 
@@ -244,7 +244,7 @@ function processOcrItemsBatch(payloadData) {
     }
 
     if (items.length > 0) {
-      const ss          = SpreadsheetApp.openById(SS_ADQUISICIONES_ID);
+      const ss          = getAdquisicionesSpreadsheet();
       const sheetBienes = ss.getSheetByName(SHEETS.BIENES) || ss.insertSheet(SHEETS.BIENES);
 
       // Asegurar cabeceras si la hoja es nueva
@@ -377,7 +377,7 @@ function processOcrItemsBatch(payloadData) {
 
 function getExpedientesLibrary() {
   try {
-    const ss      = SpreadsheetApp.openById(SS_ADQUISICIONES_ID);
+    const ss      = getAdquisicionesSpreadsheet();
     const sheetBD = ss.getSheetByName(SHEETS.BASE_DATOS);
     const sheetExp = ss.getSheetByName(SHEETS.EXPEDIENTES);
 
@@ -444,7 +444,7 @@ function getSolicitudesPorUsuario() {
     const user = getActiveUserSession();
     if (!user) return [];
 
-    const ss    = SpreadsheetApp.openById(SS_ADQUISICIONES_ID);
+    const ss    = getAdquisicionesSpreadsheet();
     const sheet = ss.getSheetByName(SHEETS.EXPEDIENTES) || ss.getSheetByName(SHEETS.BASE_DATOS);
     if (!sheet) return [];
 
@@ -479,7 +479,7 @@ function getSolicitudesPorUsuario() {
 
 function getFolioDetails(uuid) {
   try {
-    const ss    = SpreadsheetApp.openById(SS_ADQUISICIONES_ID);
+    const ss    = getAdquisicionesSpreadsheet();
     const sheet = ss.getSheetByName(SHEETS.EXPEDIENTES) || ss.getSheetByName(SHEETS.BASE_DATOS);
     if (!sheet) return null;
 

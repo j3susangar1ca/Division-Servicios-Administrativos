@@ -16,7 +16,7 @@ function getDashboardStats() {
   if (cached) return JSON.parse(cached);
 
   try {
-    const ss = SpreadsheetApp.openById(SS_ADQUISICIONES_ID);
+    const ss = getAdquisicionesSpreadsheet();
     const sheetBD = ss.getSheetByName(SHEETS.BASE_DATOS);
     const sheetFlujo = ss.getSheetByName(SHEETS.FLUJO);
     

@@ -49,7 +49,7 @@ const ContextManager = {
    * @private
    */
   _hydrateSnapshot: function(uuid_folio) {
-    const ss = SpreadsheetApp.openById(SS_ADQUISICIONES_ID);
+    const ss = getAdquisicionesSpreadsheet();
     const sheetName = SHEETS.EXPEDIENTES || SHEETS.BASE_DATOS; 
     const sheet = ss.getSheetByName(sheetName);
     if (!sheet) return null;
@@ -89,7 +89,7 @@ const ContextManager = {
    * @private
    */
   _hydrateFromEvents: function(context) {
-    const ss = SpreadsheetApp.openById(SS_ADQUISICIONES_ID);
+    const ss = getAdquisicionesSpreadsheet();
     const sheet = ss.getSheetByName(SHEETS.FLUJO);
     if (!sheet) return;
 

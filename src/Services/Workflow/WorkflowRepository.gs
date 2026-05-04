@@ -34,7 +34,7 @@ const WorkflowRepository = {
       }
 
       // 4. Persistencia Atómica (Side Effects)
-      const ss = SpreadsheetApp.openById(SS_ADQUISICIONES_ID);
+      const ss = getAdquisicionesSpreadsheet();
       const sheetExp = ss.getSheetByName(SHEETS.EXPEDIENTES || SHEETS.BASE_DATOS);
       const sheetFlujo = ss.getSheetByName(SHEETS.FLUJO);
       
