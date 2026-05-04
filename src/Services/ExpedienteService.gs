@@ -209,9 +209,6 @@ function processOcrItemsBatch(payloadData) {
     // 1. Bloqueo de concurrencia (15s)
     lock.waitLock(15000);
 
-    console.log('[processOcrItemsBatch] typeof payloadData:', typeof payloadData);
-    console.log('[processOcrItemsBatch] keys:', Object.keys(payloadData || {}));
-
     // 2. FIX BUG #1: Llamar a _executeIntakeCore() en lugar de processIntake().
     //    processIntake() intentaría adquirir el lock que YA tenemos → DEADLOCK.
     //    _executeIntakeCore() ejecuta la misma lógica transaccional SIN lock propio.
