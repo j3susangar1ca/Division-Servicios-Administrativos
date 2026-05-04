@@ -87,37 +87,61 @@ const SupabaseService = (() => {
       return [];
     }
 
-    // FIX BUG #3: Encerrar cada código en comillas dobles.
-    // Esto es obligatorio para columnas de tipo TEXT en PostgREST:
-    //   in.("val1","val2") → interpreta como TEXT
-    //   in.(val1,val2)     → comportamiento ambiguo, falla con puntos/guiones
-    const codigosString = codigos.map(c => `"${c}"`).join(',');
+    // Dividimos los códigos en lotes (chunks) de 40 para evitar límites de longitud de URL
+    // y hacemos requests paralelos con UrlFetchApp.fetchAll para reducir latencia (V8).
+    const CHUNK_SIZE = 40;
+    const requests = [];
+    const headers = buildHeaders();
+    const baseUrl = getBaseUrl();
 
-    const url = `${getBaseUrl()}/rest/v1/${TABLE_NAME}?select=*&mov_art_codigo=in.(${codigosString})`;
+    for (let i = 0; i < codigos.length; i += CHUNK_SIZE) {
+      const chunk = codigos.slice(i, i + CHUNK_SIZE);
 
-    const options = {
-      method: 'get',
-      headers: buildHeaders(),
-      muteHttpExceptions: true
-    };
+      // FIX BUG #3 y ERROR CRÍTICO:
+      // - Encerrar en comillas dobles para que PostgREST lo tome como TEXT.
+      // - Usar encodeURIComponent para que las comillas dobles no rompan la validación
+      //   de URLs en UrlFetchApp de Google Apps Script.
+      const codigosString = chunk.map(c => `"${c}"`).join(',');
+      const filterStr = `in.(${codigosString})`;
+      const encodedFilter = encodeURIComponent(filterStr);
 
-    console.log('[Supabase] URL de consulta:', url);
+      const url = `${baseUrl}/rest/v1/${TABLE_NAME}?select=*&mov_art_codigo=${encodedFilter}`;
+
+      requests.push({
+        url: url,
+        method: 'get',
+        headers: headers,
+        muteHttpExceptions: true
+      });
+    }
+
+    console.log(`[Supabase] Iniciando ${requests.length} peticiones HTTP en paralelo...`);
 
     try {
-      const response = UrlFetchApp.fetch(url, options);
-      const statusCode = response.getResponseCode();
+      // Uso de fetchAll para aprovechamiento V8 (peticiones asíncronas en paralelo)
+      const responses = UrlFetchApp.fetchAll(requests);
+      let allData = [];
+      let successCount = 0;
 
-      if (statusCode === 200) {
-        const data = JSON.parse(response.getContentText());
-        console.log(`[Supabase] Consulta exitosa: ${data.length} registros para ${codigos.length} códigos.`);
-        return data;
-      }
+      responses.forEach((response, index) => {
+        const statusCode = response.getResponseCode();
+        if (statusCode === 200) {
+          try {
+            const data = JSON.parse(response.getContentText());
+            allData = allData.concat(data);
+            successCount++;
+          } catch (err) {
+            console.error(`[Supabase] Error parseando JSON en lote ${index + 1}:`, err.message);
+          }
+        } else {
+          console.error(`[Supabase] HTTP ${statusCode} en lote ${index + 1}:`, response.getContentText());
+        }
+      });
 
-      // Log del cuerpo del error para diagnóstico rápido en stackdriver
-      console.error(`[Supabase] HTTP ${statusCode}:`, response.getContentText());
-      return [];
+      console.log(`[Supabase] Consulta completada: ${allData.length} registros extraídos en ${successCount}/${requests.length} lotes exitosos.`);
+      return allData;
     } catch (e) {
-      console.error('[Supabase] Fallo de red HTTP:', e.message);
+      console.error('[Supabase] Fallo de red HTTP al ejecutar fetchAll:', e.message);
       return [];
     }
   }
